@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.7](https://github.com/sondresjolyst/pyttogpanne-mobile/compare/v1.1.6...v1.1.7) (2026-11-29)
+
+
+### Dependencies
+
+* **npm:** update @tanstack/query-async-storage-persister from 5.107.1 to 5.108.2 ([44e5255](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/44e52556763bdcee36eb50140debdd676b7daeb3))
+* **npm:** update @tanstack/react-query from 5.107.1 to 5.108.2 ([44e5255](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/44e52556763bdcee36eb50140debdd676b7daeb3))
+* **npm:** update @tanstack/react-query-persist-client from 5.107.1 to 5.108.2 ([44e5255](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/44e52556763bdcee36eb50140debdd676b7daeb3))
+* **npm:** update expo from 58.0.25 to 58.0.26 ([44e5255](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/44e52556763bdcee36eb50140debdd676b7daeb3))
+* **npm:** update expo-router from 58.0.31 to 58.0.32 ([44e5255](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/44e52556763bdcee36eb50140debdd676b7daeb3))
+
 ## [1.1.6](https://github.com/sondresjolyst/pyttogpanne-mobile/compare/v1.1.5...v1.1.6) (2026-11-22)
 
 
