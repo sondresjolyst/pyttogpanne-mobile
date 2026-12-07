@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.1.7](https://github.com/sondresjolyst/pyttogpanne-mobile/compare/v1.1.6...v1.1.7) (2026-12-06)
+
+
+### Dependencies
+
+* **npm:** update @tanstack/query-async-storage-persister from 5.107.1 to 5.108.2 ([44e5255](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/44e52556763bdcee36eb50140debdd676b7daeb3))
+* **npm:** update @tanstack/query-async-storage-persister from 5.108.2 to 5.108.4 ([7820931](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/7820931b28f3f2a144b0e9ee097cab87c1bb758b))
+* **npm:** update @tanstack/react-query from 5.107.1 to 5.108.2 ([44e5255](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/44e52556763bdcee36eb50140debdd676b7daeb3))
+* **npm:** update @tanstack/react-query from 5.108.2 to 5.108.4 ([7820931](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/7820931b28f3f2a144b0e9ee097cab87c1bb758b))
+* **npm:** update @tanstack/react-query-persist-client from 5.107.1 to 5.108.2 ([44e5255](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/44e52556763bdcee36eb50140debdd676b7daeb3))
+* **npm:** update @tanstack/react-query-persist-client from 5.108.2 to 5.108.4 ([7820931](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/7820931b28f3f2a144b0e9ee097cab87c1bb758b))
+* **npm:** update expo from 58.0.25 to 58.0.26 ([44e5255](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/44e52556763bdcee36eb50140debdd676b7daeb3))
+* **npm:** update expo from 58.0.26 to 58.1.0 ([7820931](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/7820931b28f3f2a144b0e9ee097cab87c1bb758b))
+* **npm:** update expo-image from 58.0.18 to 58.0.19 ([7820931](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/7820931b28f3f2a144b0e9ee097cab87c1bb758b))
+* **npm:** update expo-router from 58.0.31 to 58.0.32 ([44e5255](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/44e52556763bdcee36eb50140debdd676b7daeb3))
+* **npm:** update expo-router from 58.0.32 to 58.0.33 ([7820931](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/7820931b28f3f2a144b0e9ee097cab87c1bb758b))
+* **npm:** update expo-splash-screen from 58.0.14 to 58.0.15 ([7820931](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/7820931b28f3f2a144b0e9ee097cab87c1bb758b))
+
 ## [1.1.6](https://github.com/sondresjolyst/pyttogpanne-mobile/compare/v1.1.5...v1.1.6) (2026-11-22)
 
 
