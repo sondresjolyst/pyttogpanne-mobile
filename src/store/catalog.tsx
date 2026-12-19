@@ -3,10 +3,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Image } from 'expo-image';
 import {
     COVER_WIDTH, IMAGE_HEADERS, PHOTO_WIDTH, THUMB_WIDTH,
-    fetchCategories, fetchGear, fetchLegalPages, fetchRecipeSync, imageUrl,
+    fetchAbout, fetchCategories, fetchGear, fetchLegalPages, fetchRecipeSync, imageUrl,
 } from '../api/client';
-import type { GearItem, LegalPage, Recipe, RecipeCategory } from '../api/types';
+import type { AboutPage, GearItem, LegalPage, Recipe, RecipeCategory } from '../api/types';
 import { merge } from './merge';
+import { nextAbout, normalizeAbout } from '../about/content';
 
 // Bump when the cached shape changes: an old payload is dropped and the app resyncs.
 const CACHE_KEY = 'pyttogpanne.catalog.v2';
@@ -18,9 +19,10 @@ interface Cache {
     categories: RecipeCategory[];
     gear: GearItem[];
     legal: LegalPage[];
+    about: AboutPage | null;
 }
 
-const EMPTY: Cache = { serverTime: null, recipes: [], categories: [], gear: [], legal: [] };
+const EMPTY: Cache = { serverTime: null, recipes: [], categories: [], gear: [], legal: [], about: null };
 
 /**
  * Pull the photos onto the phone while it still has signal. Without this a recipe synced but
@@ -49,6 +51,8 @@ export type SyncState = 'loading' | 'ready' | 'syncing' | 'offline';
 
 interface Catalog extends Cache {
     state: SyncState;
+    /** True once the stored cache has been read, so screens do not show fallbacks before it. */
+    loaded: boolean;
     /** Set when the last sync attempt failed, so the UI can say the list may be stale. */
     lastError: string | null;
     refresh: () => Promise<void>;
@@ -67,6 +71,7 @@ async function readCache(): Promise<Cache> {
             categories: parsed.categories ?? [],
             gear: parsed.gear ?? [],
             legal: parsed.legal ?? [],
+            about: parsed.about ? normalizeAbout(parsed.about) : null,
         };
     } catch {
         // A cache we cannot read is worth no more than an empty one.
@@ -85,6 +90,7 @@ async function writeCache(cache: Cache): Promise<void> {
 export function CatalogProvider({ children }: { children: React.ReactNode }) {
     const [cache, setCache] = useState<Cache>(EMPTY);
     const [state, setState] = useState<SyncState>('loading');
+    const [loaded, setLoaded] = useState(false);
     const [lastError, setLastError] = useState<string | null>(null);
     const syncing = useRef(false);
 
@@ -94,11 +100,13 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
         setState(current.recipes.length > 0 ? 'syncing' : 'loading');
 
         try {
-            const [delta, categories, gear, legal] = await Promise.all([
+            const [delta, categories, gear, legal, about] = await Promise.all([
                 fetchRecipeSync(current.serverTime ?? undefined),
                 fetchCategories(),
                 fetchGear(),
                 fetchLegalPages(),
+                // About text is nice to have, so a failure here must not fail the sync.
+                fetchAbout().catch(() => null),
             ]);
 
             const next: Cache = {
@@ -107,6 +115,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
                 categories,
                 gear,
                 legal,
+                about: nextAbout(current.about, about),
             };
             setCache(next);
             setLastError(null);
@@ -130,6 +139,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
         readCache().then(stored => {
             if (cancelled) return;
             setCache(stored);
+            setLoaded(true);
             if (stored.recipes.length > 0) setState('ready');
             sync(stored);
         });
@@ -138,7 +148,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
 
     const refresh = useCallback(async () => { await sync(cache); }, [sync, cache]);
 
-    const value = useMemo<Catalog>(() => ({ ...cache, state, lastError, refresh }), [cache, state, lastError, refresh]);
+    const value = useMemo<Catalog>(() => ({ ...cache, state, loaded, lastError, refresh }), [cache, state, loaded, lastError, refresh]);
 
     return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }

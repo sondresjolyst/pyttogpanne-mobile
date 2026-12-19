@@ -4,9 +4,12 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useCatalog } from '../src/store/catalog';
 import { LEGAL_KEYS, type LegalKey } from '../src/api/types';
+import Markdown from '../src/components/Markdown';
+import { isHttpsUrl } from '../src/components/markdownSyntax';
+import { aboutForScreen } from '../src/about/content';
+import { linkIcon } from '../src/about/linkIcon';
 import { colors, radius, shadow, space, type, TAB_BAR_CLEARANCE } from '../src/theme/theme';
 
-const INSTAGRAM = 'https://www.instagram.com/pyttogpanne/';
 const MAKER = 'https://www.sjolystinnovation.no/';
 
 const FALLBACK_TITLES: Record<LegalKey, string> = {
@@ -17,7 +20,9 @@ const FALLBACK_TITLES: Record<LegalKey, string> = {
 
 export default function AboutScreen() {
     const router = useRouter();
-    const { legal, recipes } = useCatalog();
+    const { legal, recipes, about, loaded } = useCatalog();
+    const page = aboutForScreen(about, loaded);
+    const sections = page?.sections ?? [];
 
     const titleOf = (key: LegalKey) => legal.find(page => page.key === key)?.title ?? FALLBACK_TITLES[key];
 
@@ -30,18 +35,29 @@ export default function AboutScreen() {
                     contentFit="contain"
                     accessibilityLabel="Pyttogpanne"
                 />
-                <Text style={styles.intro}>Turmat laget i én panne.</Text>
+                {page?.intro ? <Text style={styles.intro}>{page.intro}</Text> : null}
             </View>
 
-            <Pressable
-                onPress={() => Linking.openURL(INSTAGRAM)}
-                accessibilityRole="link"
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-            >
-                <Ionicons name="logo-instagram" size={20} color={colors.brown} />
-                <Text style={styles.rowText}>@pyttogpanne</Text>
-                <Ionicons name="open-outline" size={18} color={colors.inkSoft} />
-            </Pressable>
+            {sections.map(section => (
+                <View key={section.id} style={styles.aboutSection}>
+                    {section.title ? <Text style={styles.aboutTitle}>{section.title}</Text> : null}
+                    {section.bodyMarkdown ? <Markdown httpsOnly body={section.bodyMarkdown} /> : null}
+                    {section.links.map(link => (
+                        <Pressable
+                            key={link.id}
+                            onPress={() => {
+                                if (isHttpsUrl(link.url)) Linking.openURL(link.url.trim()).catch(() => {});
+                            }}
+                            accessibilityRole="link"
+                            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+                        >
+                            <Ionicons name={linkIcon(link.url)} size={20} color={colors.brown} />
+                            <Text style={styles.rowText}>{link.label}</Text>
+                            <Ionicons name="open-outline" size={18} color={colors.inkSoft} />
+                        </Pressable>
+                    ))}
+                </View>
+            ))}
 
             <Text style={styles.sectionTitle}>Vilkår og personvern</Text>
             <View style={styles.group}>
@@ -78,6 +94,8 @@ const styles = StyleSheet.create({
     hero: { alignItems: 'center', gap: space.md, paddingVertical: space.lg },
     badge: { width: 120, height: 120 },
     intro: { ...type.body, color: colors.inkSoft, textAlign: 'center' },
+    aboutSection: { gap: space.md },
+    aboutTitle: { ...type.heading, color: colors.ink },
     sectionTitle: { ...type.heading, color: colors.ink, marginTop: space.lg },
     group: { gap: space.sm },
     row: {

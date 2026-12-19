@@ -1,6 +1,7 @@
 import axios from 'axios';
 import Constants from 'expo-constants';
-import { LEGAL_KEYS, type GearItem, type LegalPage, type RecipeCategory, type RecipeSync } from './types';
+import { normalizeAbout } from '../about/content';
+import { LEGAL_KEYS, type AboutPage, type GearItem, type LegalPage, type RecipeCategory, type RecipeSync } from './types';
 
 // EXPO_PUBLIC_API_URL is set per build profile in eas.json, and in .env.local for a local API.
 const baseURL = process.env.EXPO_PUBLIC_API_URL ?? (Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? '';
@@ -48,4 +49,11 @@ export const fetchLegalPages = async (): Promise<LegalPage[]> => {
                 .catch(() => null)),
     );
     return pages.filter((page): page is LegalPage => page != null);
+};
+
+export const fetchAbout = async (): Promise<AboutPage> => {
+    const { data } = await api.get<AboutPage>('/about');
+    // A 200 that is not an about page, such as a captive portal, counts as a failed fetch.
+    if (!Array.isArray(data?.sections)) throw new Error('Ugyldig svar fra /about');
+    return normalizeAbout(data);
 };

@@ -74,3 +74,21 @@ export function linkTarget(href: string): { kind: 'legal'; key: string } | { kin
     const legal = href.match(/^\/[a-z]{2}\/(terms|privacy|cookies)$/);
     return legal ? { kind: 'legal', key: legal[1] } : { kind: 'external', href };
 }
+
+/** True for an `https://` address. Anything else, such as http, mailto or a legal path, is not. */
+export function isHttpsUrl(href: string): boolean {
+    return /^https:\/\//i.test(href.trim());
+}
+
+/**
+ * What pressing a link should do. With `httpsOnly` anything that is not an https address, legal
+ * paths included, is plain text. The address to open is the trimmed one.
+ */
+export function resolveLink(href: string, httpsOnly: boolean):
+    | { kind: 'plain' }
+    | { kind: 'legal'; key: string }
+    | { kind: 'external'; href: string } {
+    if (httpsOnly && !isHttpsUrl(href)) return { kind: 'plain' };
+    const target = linkTarget(href.trim());
+    return target;
+}
