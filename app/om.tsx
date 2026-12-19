@@ -6,7 +6,7 @@ import { useCatalog } from '../src/store/catalog';
 import { LEGAL_KEYS, type LegalKey } from '../src/api/types';
 import Markdown from '../src/components/Markdown';
 import { isHttpsUrl } from '../src/components/markdownSyntax';
-import { aboutToShow } from '../src/about/content';
+import { aboutForScreen } from '../src/about/content';
 import { linkIcon } from '../src/about/linkIcon';
 import { colors, radius, shadow, space, type, TAB_BAR_CLEARANCE } from '../src/theme/theme';
 
@@ -20,8 +20,9 @@ const FALLBACK_TITLES: Record<LegalKey, string> = {
 
 export default function AboutScreen() {
     const router = useRouter();
-    const { legal, recipes, about } = useCatalog();
-    const { sections } = aboutToShow(about);
+    const { legal, recipes, about, loaded } = useCatalog();
+    const page = aboutForScreen(about, loaded);
+    const sections = page?.sections ?? [];
 
     const titleOf = (key: LegalKey) => legal.find(page => page.key === key)?.title ?? FALLBACK_TITLES[key];
 
@@ -34,6 +35,7 @@ export default function AboutScreen() {
                     contentFit="contain"
                     accessibilityLabel="Pyttogpanne"
                 />
+                {page?.intro ? <Text style={styles.intro}>{page.intro}</Text> : null}
             </View>
 
             {sections.map(section => (
@@ -91,6 +93,7 @@ const styles = StyleSheet.create({
     page: { padding: space.lg, paddingBottom: TAB_BAR_CLEARANCE, gap: space.md },
     hero: { alignItems: 'center', gap: space.md, paddingVertical: space.lg },
     badge: { width: 120, height: 120 },
+    intro: { ...type.body, color: colors.inkSoft, textAlign: 'center' },
     aboutSection: { gap: space.md },
     aboutTitle: { ...type.heading, color: colors.ink },
     sectionTitle: { ...type.heading, color: colors.ink, marginTop: space.lg },

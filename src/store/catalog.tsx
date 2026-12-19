@@ -7,7 +7,7 @@ import {
 } from '../api/client';
 import type { AboutPage, GearItem, LegalPage, Recipe, RecipeCategory } from '../api/types';
 import { merge } from './merge';
-import { nextAbout } from '../about/content';
+import { nextAbout, normalizeAbout } from '../about/content';
 
 // Bump when the cached shape changes: an old payload is dropped and the app resyncs.
 const CACHE_KEY = 'pyttogpanne.catalog.v2';
@@ -51,6 +51,8 @@ export type SyncState = 'loading' | 'ready' | 'syncing' | 'offline';
 
 interface Catalog extends Cache {
     state: SyncState;
+    /** True once the stored cache has been read, so screens do not show fallbacks before it. */
+    loaded: boolean;
     /** Set when the last sync attempt failed, so the UI can say the list may be stale. */
     lastError: string | null;
     refresh: () => Promise<void>;
@@ -69,7 +71,7 @@ async function readCache(): Promise<Cache> {
             categories: parsed.categories ?? [],
             gear: parsed.gear ?? [],
             legal: parsed.legal ?? [],
-            about: parsed.about ?? null,
+            about: parsed.about ? normalizeAbout(parsed.about) : null,
         };
     } catch {
         // A cache we cannot read is worth no more than an empty one.
@@ -88,6 +90,7 @@ async function writeCache(cache: Cache): Promise<void> {
 export function CatalogProvider({ children }: { children: React.ReactNode }) {
     const [cache, setCache] = useState<Cache>(EMPTY);
     const [state, setState] = useState<SyncState>('loading');
+    const [loaded, setLoaded] = useState(false);
     const [lastError, setLastError] = useState<string | null>(null);
     const syncing = useRef(false);
 
@@ -136,6 +139,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
         readCache().then(stored => {
             if (cancelled) return;
             setCache(stored);
+            setLoaded(true);
             if (stored.recipes.length > 0) setState('ready');
             sync(stored);
         });
@@ -144,7 +148,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
 
     const refresh = useCallback(async () => { await sync(cache); }, [sync, cache]);
 
-    const value = useMemo<Catalog>(() => ({ ...cache, state, lastError, refresh }), [cache, state, lastError, refresh]);
+    const value = useMemo<Catalog>(() => ({ ...cache, state, loaded, lastError, refresh }), [cache, state, loaded, lastError, refresh]);
 
     return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }

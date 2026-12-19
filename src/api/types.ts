@@ -104,5 +104,6 @@ export interface AboutSection {
 }
 
 export interface AboutPage {
+    intro: string | null;
     sections: AboutSection[];
 }

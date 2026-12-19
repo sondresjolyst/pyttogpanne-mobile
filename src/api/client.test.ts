@@ -4,9 +4,14 @@ describe('fetchAbout', () => {
     afterEach(() => jest.restoreAllMocks());
 
     it('returns a valid page', async () => {
-        const page = { sections: [] };
+        const page = { intro: null, sections: [] };
         jest.spyOn(api, 'get').mockResolvedValue({ data: page });
-        await expect(fetchAbout()).resolves.toBe(page);
+        await expect(fetchAbout()).resolves.toEqual(page);
+    });
+
+    it('treats a missing intro as null', async () => {
+        jest.spyOn(api, 'get').mockResolvedValue({ data: { sections: [] } });
+        await expect(fetchAbout()).resolves.toEqual({ intro: null, sections: [] });
     });
 
     it('rejects a 200 that is not an about page', async () => {
