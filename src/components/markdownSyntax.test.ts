@@ -1,4 +1,4 @@
-import { bulletsOf, cellsOf, isHttpsUrl, isTable, linkTarget, parseTable, tokenize } from './markdownSyntax';
+import { bulletsOf, cellsOf, isHttpsUrl, isTable, linkTarget, parseTable, resolveLink, tokenize } from './markdownSyntax';
 
 describe('tokenize', () => {
     it('leaves a plain line as one run', () => {
@@ -99,5 +99,23 @@ describe('isHttpsUrl', () => {
         for (const bad of ['http://a.no', 'mailto:a@b.no', '/no/terms', 'javascript:x', '']) {
             expect(isHttpsUrl(bad)).toBe(false);
         }
+    });
+});
+
+describe('resolveLink', () => {
+    it('shows a legal path as plain text in https-only mode', () => {
+        expect(resolveLink('/no/terms', true)).toEqual({ kind: 'plain' });
+    });
+
+    it('shows mailto as plain text in https-only mode', () => {
+        expect(resolveLink('mailto:a@b.no', true)).toEqual({ kind: 'plain' });
+    });
+
+    it('opens a trimmed https address', () => {
+        expect(resolveLink(' https://a.no ', true)).toEqual({ kind: 'external', href: 'https://a.no' });
+    });
+
+    it('keeps legal routing without https-only mode', () => {
+        expect(resolveLink('/no/terms', false)).toEqual({ kind: 'legal', key: 'terms' });
     });
 });

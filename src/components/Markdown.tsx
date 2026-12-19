@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { bulletsOf, isHttpsUrl, isTable, linkTarget, parseTable, tokenize } from './markdownSyntax';
+import { bulletsOf, isTable, parseTable, resolveLink, tokenize } from './markdownSyntax';
 import { colors, radius, space, type } from '../theme/theme';
 
 /**
@@ -77,9 +77,8 @@ function Inline({ text, httpsOnly }: { text: string; httpsOnly: boolean }) {
         <>
             {tokenize(text).map((token, index) => {
                 if (token.kind === 'link') {
-                    // In https-only mode anything else, legal paths included, is shown as plain text.
-                    if (httpsOnly && !isHttpsUrl(token.href)) return <Fragment key={index}>{token.text}</Fragment>;
-                    const target = linkTarget(token.href);
+                    const target = resolveLink(token.href, httpsOnly);
+                    if (target.kind === 'plain') return <Fragment key={index}>{token.text}</Fragment>;
                     return (
                         <Text
                             key={index}
@@ -88,7 +87,7 @@ function Inline({ text, httpsOnly }: { text: string; httpsOnly: boolean }) {
                             onPress={() => {
                                 if (target.kind === 'legal') router.push(`/juridisk/${target.key}`);
                                 // A link that cannot be opened is better ignored than a crash.
-                                else Linking.openURL(target.href.trim()).catch(() => {});
+                                else Linking.openURL(target.href).catch(() => {});
                             }}
                         >
                             {token.text}
