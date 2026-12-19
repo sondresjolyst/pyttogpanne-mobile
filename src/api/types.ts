@@ -89,3 +89,20 @@ export interface GearItem {
     advertiser: string | null;
     updatedAt: string;
 }
+
+export interface AboutLink {
+    id: number;
+    label: string;
+    url: string;
+}
+
+export interface AboutSection {
+    id: number;
+    title: string | null;
+    bodyMarkdown: string | null;
+    links: AboutLink[];
+}
+
+export interface AboutPage {
+    sections: AboutSection[];
+}
