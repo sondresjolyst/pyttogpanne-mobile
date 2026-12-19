@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/sondresjolyst/pyttogpanne-mobile/compare/v1.1.8...v1.2.0) (2026-12-19)
+
+
+### Features
+
+* **about:** show editable about content from the api ([#101](https://github.com/sondresjolyst/pyttogpanne-mobile/issues/101)) ([d7da075](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/d7da07500295c8f1d7e1ece70911fd1353a925ce))
+
 ## [1.1.8](https://github.com/sondresjolyst/pyttogpanne-mobile/compare/v1.1.7...v1.1.8) (2026-12-13)
 
 
