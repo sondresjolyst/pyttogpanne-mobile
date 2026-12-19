@@ -88,7 +88,7 @@ function Inline({ text, httpsOnly }: { text: string; httpsOnly: boolean }) {
                             onPress={() => {
                                 if (target.kind === 'legal') router.push(`/juridisk/${target.key}`);
                                 // A link that cannot be opened is better ignored than a crash.
-                                else Linking.openURL(target.href).catch(() => {});
+                                else Linking.openURL(target.href.trim()).catch(() => {});
                             }}
                         >
                             {token.text}

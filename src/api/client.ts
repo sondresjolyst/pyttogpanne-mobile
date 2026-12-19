@@ -52,5 +52,7 @@ export const fetchLegalPages = async (): Promise<LegalPage[]> => {
 
 export const fetchAbout = async (): Promise<AboutPage> => {
     const { data } = await api.get<AboutPage>('/about');
+    // A 200 that is not an about page, such as a captive portal, counts as a failed fetch.
+    if (!Array.isArray(data?.sections)) throw new Error('Ugyldig svar fra /about');
     return data;
 };

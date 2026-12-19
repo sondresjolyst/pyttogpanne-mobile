@@ -44,7 +44,7 @@ export default function AboutScreen() {
                         <Pressable
                             key={link.id}
                             onPress={() => {
-                                if (isHttpsUrl(link.url)) Linking.openURL(link.url).catch(() => {});
+                                if (isHttpsUrl(link.url)) Linking.openURL(link.url.trim()).catch(() => {});
                             }}
                             accessibilityRole="link"
                             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
