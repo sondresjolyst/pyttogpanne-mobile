@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { bulletsOf, isTable, linkTarget, parseTable, tokenize } from './markdownSyntax';
+import { bulletsOf, isHttpsUrl, isTable, linkTarget, parseTable, tokenize } from './markdownSyntax';
 import { colors, radius, space, type } from '../theme/theme';
 
 /**
@@ -9,17 +9,17 @@ import { colors, radius, space, type } from '../theme/theme';
  * bullets, tables, links and bold. Rather than pull in a renderer for that, the marks that
  * show up are handled here and anything else is shown as written.
  */
-export default function Markdown({ body }: { body: string }) {
+export default function Markdown({ body, httpsOnly = false }: { body: string; httpsOnly?: boolean }) {
     return (
         <View style={styles.wrap}>
             {body.split(/\n{2,}/).map((block, index) => (
-                <Block key={index} text={block.trim()} />
+                <Block key={index} text={block.trim()} httpsOnly={httpsOnly} />
             ))}
         </View>
     );
 }
 
-function Block({ text }: { text: string }) {
+function Block({ text, httpsOnly }: { text: string; httpsOnly: boolean }) {
     if (text === '') return null;
 
     if (text.startsWith('## ')) {
@@ -29,7 +29,7 @@ function Block({ text }: { text: string }) {
         return <Text style={styles.headingLarge}>{text.replace(/^#\s+/, '')}</Text>;
     }
     if (isTable(text)) {
-        return <TableBlock text={text} />;
+        return <TableBlock text={text} httpsOnly={httpsOnly} />;
     }
     if (/^[-*]\s+/m.test(text)) {
         return (
@@ -37,20 +37,20 @@ function Block({ text }: { text: string }) {
                 {bulletsOf(text).map((item, index) => (
                     <View key={index} style={styles.bulletRow}>
                         <Text style={styles.bulletDot}>•</Text>
-                        <Text style={styles.paragraph}><Inline text={item} /></Text>
+                        <Text style={styles.paragraph}><Inline text={item} httpsOnly={httpsOnly} /></Text>
                     </View>
                 ))}
             </View>
         );
     }
-    return <Text style={styles.paragraph}><Inline text={text} /></Text>;
+    return <Text style={styles.paragraph}><Inline text={text} httpsOnly={httpsOnly} /></Text>;
 }
 
 /**
  * A table as stacked rows rather than columns: a phone cannot give three columns of prose the
  * width they need, and the cookie table is read one entry at a time anyway.
  */
-function TableBlock({ text }: { text: string }) {
+function TableBlock({ text, httpsOnly }: { text: string; httpsOnly: boolean }) {
     const { headers, rows } = parseTable(text);
 
     return (
@@ -60,7 +60,7 @@ function TableBlock({ text }: { text: string }) {
                     {row.map((cell, cellIndex) => (
                         <View key={cellIndex} style={styles.tableCell}>
                             <Text style={styles.tableLabel}>{headers[cellIndex] ?? ''}</Text>
-                            <Text style={styles.paragraph}><Inline text={cell} /></Text>
+                            <Text style={styles.paragraph}><Inline text={cell} httpsOnly={httpsOnly} /></Text>
                         </View>
                     ))}
                 </View>
@@ -70,13 +70,15 @@ function TableBlock({ text }: { text: string }) {
 }
 
 /** Links, bold and code inside a line. Links open rather than being flattened away. */
-function Inline({ text }: { text: string }) {
+function Inline({ text, httpsOnly }: { text: string; httpsOnly: boolean }) {
     const router = useRouter();
 
     return (
         <>
             {tokenize(text).map((token, index) => {
                 if (token.kind === 'link') {
+                    // In https-only mode anything else, legal paths included, is shown as plain text.
+                    if (httpsOnly && !isHttpsUrl(token.href)) return <Fragment key={index}>{token.text}</Fragment>;
                     const target = linkTarget(token.href);
                     return (
                         <Text

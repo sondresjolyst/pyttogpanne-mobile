@@ -1,4 +1,4 @@
-import { bulletsOf, cellsOf, isTable, linkTarget, parseTable, tokenize } from './markdownSyntax';
+import { bulletsOf, cellsOf, isHttpsUrl, isTable, linkTarget, parseTable, tokenize } from './markdownSyntax';
 
 describe('tokenize', () => {
     it('leaves a plain line as one run', () => {
@@ -86,5 +86,18 @@ describe('linkTarget', () => {
     it('sends anything else out to the browser', () => {
         expect(linkTarget('https://www.instagram.com/pyttogpanne/'))
             .toEqual({ kind: 'external', href: 'https://www.instagram.com/pyttogpanne/' });
+    });
+});
+
+describe('isHttpsUrl', () => {
+    it('accepts https in any case', () => {
+        expect(isHttpsUrl('https://a.no')).toBe(true);
+        expect(isHttpsUrl('HTTPS://a.no')).toBe(true);
+    });
+
+    it('rejects everything else', () => {
+        for (const bad of ['http://a.no', 'mailto:a@b.no', '/no/terms', 'javascript:x', '']) {
+            expect(isHttpsUrl(bad)).toBe(false);
+        }
     });
 });
