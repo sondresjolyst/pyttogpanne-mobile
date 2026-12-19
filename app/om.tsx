@@ -41,7 +41,11 @@ export default function AboutScreen() {
             {sections.map(section => (
                 <View key={section.id} style={styles.aboutSection}>
                     {section.title ? <Text style={styles.aboutTitle}>{section.title}</Text> : null}
-                    {section.bodyMarkdown ? <Markdown httpsOnly body={section.bodyMarkdown} /> : null}
+                    {section.bodyMarkdown ? (
+                        <View style={styles.textCard}>
+                            <Markdown httpsOnly body={section.bodyMarkdown} />
+                        </View>
+                    ) : null}
                     {section.links.map(link => (
                         <Pressable
                             key={link.id}
@@ -95,7 +99,14 @@ const styles = StyleSheet.create({
     badge: { width: 120, height: 120 },
     intro: { ...type.body, color: colors.inkSoft, textAlign: 'center' },
     aboutSection: { gap: space.md },
-    aboutTitle: { ...type.heading, color: colors.ink },
+    aboutTitle: { ...type.heading, color: colors.ink, marginTop: space.lg },
+    /** Section text sits in a card like the rows, so a long paragraph does not float on the page. */
+    textCard: {
+        backgroundColor: colors.white,
+        borderRadius: radius.md,
+        padding: space.lg,
+        ...shadow.card,
+    },
     sectionTitle: { ...type.heading, color: colors.ink, marginTop: space.lg },
     group: { gap: space.sm },
     row: {
