@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { Tabs } from 'expo-router';
-import { colors, radius, shadow, space } from '../theme/theme';
+import { colors, fonts, radius, shadow, space } from '../theme/theme';
 
 const ICONS: Record<string, { on: keyof typeof Ionicons.glyphMap; off: keyof typeof Ionicons.glyphMap }> = {
     index: { on: 'restaurant', off: 'restaurant-outline' },
@@ -89,6 +89,6 @@ const styles = StyleSheet.create({
         minWidth: 64,
     },
     tabActive: { backgroundColor: 'rgba(250, 246, 236, 0.12)' },
-    label: { fontSize: 11, fontWeight: '600', color: colors.paperSunk, opacity: 0.75 },
+    label: { fontFamily: fonts.sansSemiBold, fontSize: 11, color: colors.paperSunk, opacity: 0.75 },
     labelActive: { color: colors.ember, opacity: 1 },
 });

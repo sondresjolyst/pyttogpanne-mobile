@@ -7,7 +7,7 @@ import AdvertisingLabel from '../../src/components/AdvertisingLabel';
 import { detailLine, groupIngredients, ingredientLine, servingsFactor } from '../../src/recipes/format';
 import { useRecipe } from '../../src/store/catalog';
 import { useLists } from '../../src/store/lists';
-import { colors, radius, shadow, space, type, TAB_BAR_CLEARANCE } from '../../src/theme/theme';
+import { colors, fonts, radius, shadow, space, type, TAB_BAR_CLEARANCE } from '../../src/theme/theme';
 
 export default function RecipeScreen() {
     const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
         ...shadow.card,
     },
     stepDone: { backgroundColor: colors.paperSunk, borderColor: colors.paperSunk },
-    stepNumber: { fontSize: 30, lineHeight: 32, fontWeight: '800', color: colors.ember, minWidth: 34 },
+    stepNumber: { fontFamily: fonts.sansExtraBold, fontSize: 30, lineHeight: 32, color: colors.ember, minWidth: 34 },
     stepNumberDone: { color: colors.inkSoft },
     stepText: { ...type.body, color: colors.ink, flex: 1 },
     stepTextDone: { color: colors.inkSoft, textDecorationLine: 'line-through' },
