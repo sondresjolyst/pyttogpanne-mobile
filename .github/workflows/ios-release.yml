@@ -1,0 +1,190 @@
+name: 🍎 iOS release
+
+on:
+  workflow_call:
+    secrets:
+      APP_STORE_CONNECT_KEY_ID:
+        required: false
+      APP_STORE_CONNECT_ISSUER_ID:
+        required: false
+      APP_STORE_CONNECT_KEY_P8_BASE64:
+        required: false
+      APPLE_TEAM_ID:
+        required: false
+      IOS_DISTRIBUTION_CERT_P12_BASE64:
+        required: false
+      IOS_DISTRIBUTION_CERT_PASSWORD:
+        required: false
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build and upload
+    runs-on: macos-26
+    timeout-minutes: 60
+    environment: app-store
+    permissions:
+      contents: read
+    env:
+      EXPO_PUBLIC_API_URL: https://pyttogpanne-api.prod.tumogroup.com/api
+      XCODE_APP: /Applications/Xcode_26.6.app
+      BUNDLE_WITH: ios
+      IOS_PROJECT: Pyttogpanne
+    steps:
+      - name: Confirm the signing and upload secrets are set
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_P8_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          IOS_DISTRIBUTION_CERT_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERT_P12_BASE64 }}
+          IOS_DISTRIBUTION_CERT_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERT_PASSWORD }}
+        run: |
+          missing=0
+          for name in APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_KEY_P8_BASE64 APPLE_TEAM_ID IOS_DISTRIBUTION_CERT_P12_BASE64 IOS_DISTRIBUTION_CERT_PASSWORD
+          do
+            if [ -z "${!name}" ]; then
+              echo "::error::The $name secret is empty or not set in the app-store environment."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Select Xcode
+        run: |
+          if [ ! -d "$XCODE_APP" ]; then
+            echo "::error::$XCODE_APP is not on this runner image. Pick an installed Xcode that Expo SDK 58 supports (26.4 or newer)."
+            ls -d /Applications/Xcode*.app || true
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: 'npm'
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '4.0'
+          bundler-cache: false
+
+      - name: Install fastlane and CocoaPods
+        run: bundle install --jobs 4 --retry 3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Derive the build number
+        id: version
+        run: |
+          version="$(jq -r '.expo.version' app.json)"
+          code="$(node scripts/android-version-code.js)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Write the build number into app.json
+        env:
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
+        run: |
+          tmp="$(mktemp)"
+          jq --arg build "$BUILD_NUMBER" '.expo.ios.buildNumber = $build' app.json > "$tmp"
+          mv "$tmp" app.json
+
+      - name: Generate the native project
+        run: npx expo prebuild --platform ios --no-install
+
+      - name: Confirm the version and build number reached the native project
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
+        run: |
+          plist="ios/$IOS_PROJECT/Info.plist"
+          if [ ! -f "$plist" ]; then
+            echo "::error::Prebuild did not create $plist. The project name no longer matches IOS_PROJECT and the Fastfile."
+            ls ios || true
+            exit 1
+          fi
+          got_build="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")"
+          got_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")"
+          if [ "$got_build" != "$BUILD_NUMBER" ]; then
+            echo "::error::app.json carried buildNumber $BUILD_NUMBER but Info.plist has CFBundleVersion '$got_build'. App Store Connect would reject the upload as a duplicate."
+            exit 1
+          fi
+          if [ "$got_version" != "$VERSION" ]; then
+            echo "::error::app.json carried version $VERSION but Info.plist has CFBundleShortVersionString '$got_version'."
+            exit 1
+          fi
+
+      - name: Install pods
+        working-directory: ios
+        run: bundle exec pod install
+
+      - name: Build and sign the app
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_P8_BASE64 }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CERT_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERT_P12_BASE64 }}
+          IOS_CERT_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERT_PASSWORD }}
+        run: |
+          key="$(mktemp)"
+          cert="$(mktemp)"
+          trap 'rm -f "$key" "$cert"' EXIT
+          printf '%s' "$KEY_P8_BASE64" | base64 -D > "$key"
+          if ! grep -q 'BEGIN PRIVATE KEY' "$key"; then
+            echo "::error::APP_STORE_CONNECT_KEY_P8_BASE64 does not decode to a .p8 private key."
+            exit 1
+          fi
+          printf '%s' "$CERT_P12_BASE64" | base64 -D > "$cert"
+          bundle exec fastlane ios build \
+            key_id:"$KEY_ID" \
+            issuer_id:"$ISSUER_ID" \
+            key_path:"$key" \
+            team_id:"$TEAM_ID" \
+            cert_path:"$cert"
+
+      - name: Confirm the exported app carries the build number
+        env:
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
+        run: |
+          ipa="build/ios/$IOS_PROJECT.ipa"
+          if [ ! -f "$ipa" ]; then
+            echo "::error::No exported app at $ipa"
+            ls -la build/ios || true
+            exit 1
+          fi
+          plist="$(mktemp)"
+          trap 'rm -f "$plist"' EXIT
+          unzip -p "$ipa" "Payload/$IOS_PROJECT.app/Info.plist" > "$plist"
+          got_build="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")"
+          if [ "$got_build" != "$BUILD_NUMBER" ]; then
+            echo "::error::The exported app has CFBundleVersion '$got_build', expected $BUILD_NUMBER."
+            exit 1
+          fi
+
+      - name: Upload to TestFlight
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_P8_BASE64 }}
+        run: |
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEY_P8_BASE64" | base64 -D > "$key"
+          bundle exec fastlane ios upload \
+            key_id:"$KEY_ID" \
+            issuer_id:"$ISSUER_ID" \
+            key_path:"$key"
+
+      - name: Remove the signing keychain
+        if: always()
+        run: security delete-keychain "$HOME/Library/Keychains/fastlane_tmp_keychain-db" 2>/dev/null || true

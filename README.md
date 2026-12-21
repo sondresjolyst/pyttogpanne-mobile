@@ -85,6 +85,10 @@ Merging the release pull request release-please opens ships a signed build to
 Play closed testing. Promoting it to production is a separate
 `🚀 Promote to production` workflow run.
 
+The same release also builds the iOS app on a GitHub macOS runner and uploads
+it to TestFlight. See [docs/ios-release.md](docs/ios-release.md) for the
+one-time setup.
+
 ### How the offline copy works
 
 `CatalogProvider` reads the cache from AsyncStorage, then asks the API for
