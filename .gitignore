@@ -46,3 +46,6 @@ yarn-error.*
 fastlane/report.xml
 fastlane/Preview.html
 fastlane/test_output
+
+# iOS release build output
+/build

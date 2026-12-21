@@ -8,8 +8,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "no.sjolystinnovation.pyttogpanne"
+      "supportsTablet": false,
+      "bundleIdentifier": "no.sjolystinnovation.pyttogpanne",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "no.sjolystinnovation.pyttogpanne",

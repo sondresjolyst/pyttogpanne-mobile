@@ -50,3 +50,104 @@ platform :android do
     )
   end
 end
+
+IOS_BUNDLE_ID = "no.sjolystinnovation.pyttogpanne".freeze
+IOS_PROJECT_NAME = "Pyttogpanne".freeze
+IOS_IPA_PATH = "build/ios/#{IOS_PROJECT_NAME}.ipa".freeze
+IOS_KEYCHAIN = "fastlane_tmp_keychain".freeze
+
+def app_store_connect_key(options)
+  app_store_connect_api_key(
+    key_id: options.fetch(:key_id),
+    issuer_id: options.fetch(:issuer_id),
+    key_filepath: options.fetch(:key_path),
+    duration: 1200,
+    in_house: false
+  )
+end
+
+platform :ios do
+  desc "Sign and export the release app for App Store Connect"
+  lane :build do |options|
+    team_id = options.fetch(:team_id)
+    api_key = app_store_connect_key(options)
+    version = options.fetch(:version)
+    build_number = options.fetch(:build_number)
+
+    latest = latest_testflight_build_number(
+      api_key: api_key,
+      app_identifier: IOS_BUNDLE_ID,
+      version: version,
+      initial_build_number: 0
+    )
+    if Gem::Version.new(latest.to_s) >= Gem::Version.new(build_number.to_s)
+      UI.user_error!("App Store Connect already has build #{latest} for version #{version}. Build #{build_number} would be rejected as a duplicate. Release a new version first.")
+    end
+
+    keychain_path = File.join(Dir.home, "Library/Keychains/#{IOS_KEYCHAIN}-db")
+    setup_ci(force: true, keychain_name: IOS_KEYCHAIN)
+    import_certificate(
+      certificate_path: options.fetch(:cert_path),
+      certificate_password: ENV.fetch("IOS_CERT_PASSWORD"),
+      keychain_name: IOS_KEYCHAIN,
+      keychain_password: ""
+    )
+
+    FastlaneCore::CertChecker.install_missing_wwdr_certificates(in_keychain: keychain_path)
+    identities = sh(
+      "security", "find-identity", "-v", "-p", "codesigning",
+      keychain_path,
+      log: false
+    )
+    unless identities.include?("Apple Distribution") && identities.include?("(#{team_id})")
+      UI.user_error!("The certificate in IOS_DISTRIBUTION_CERT_P12_BASE64 is not an Apple Distribution identity for team #{team_id}, or its private key is missing.")
+    end
+
+    get_provisioning_profile(
+      api_key: api_key,
+      app_identifier: IOS_BUNDLE_ID,
+      team_id: team_id,
+      readonly: false,
+      output_path: "build/ios"
+    )
+    profile_name = lane_context[SharedValues::SIGH_NAME]
+
+    update_code_signing_settings(
+      path: "ios/#{IOS_PROJECT_NAME}.xcodeproj",
+      use_automatic_signing: false,
+      team_id: team_id,
+      targets: [IOS_PROJECT_NAME],
+      build_configurations: ["Release"],
+      sdk: "iphoneos*",
+      code_sign_identity: "Apple Distribution",
+      profile_name: profile_name,
+      bundle_identifier: IOS_BUNDLE_ID
+    )
+
+    build_app(
+      workspace: "ios/#{IOS_PROJECT_NAME}.xcworkspace",
+      scheme: IOS_PROJECT_NAME,
+      configuration: "Release",
+      clean: true,
+      export_method: "app-store-connect",
+      export_team_id: team_id,
+      export_options: {
+        signingStyle: "manual",
+        provisioningProfiles: { IOS_BUNDLE_ID => profile_name }
+      },
+      output_directory: "build/ios",
+      output_name: "#{IOS_PROJECT_NAME}.ipa"
+    )
+  end
+
+  desc "Upload the exported app to TestFlight"
+  lane :upload do |options|
+    upload_to_testflight(
+      api_key: app_store_connect_key(options),
+      app_identifier: IOS_BUNDLE_ID,
+      ipa: IOS_IPA_PATH,
+      skip_waiting_for_build_processing: true,
+      skip_submission: true
+    )
+  end
+end
