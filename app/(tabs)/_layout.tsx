@@ -30,6 +30,8 @@ export default function TabsLayout() {
                 headerShadowVisible: false,
                 headerTintColor: colors.ink,
                 headerTitleStyle: { ...type.title, color: colors.ink },
+                // iOS centers header titles by default. Keep them left like on Android.
+                headerTitleAlign: 'left',
                 sceneStyle: { backgroundColor: colors.paper },
             }}
         >
