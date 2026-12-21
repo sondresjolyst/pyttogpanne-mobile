@@ -1,4 +1,4 @@
-name: 🍎 iOS release
+name: iOS release
 
 on:
   workflow_call:

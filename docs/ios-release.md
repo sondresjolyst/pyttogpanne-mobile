@@ -1,6 +1,6 @@
 # iOS release setup
 
-The `🍎 iOS release` workflow builds the app on a GitHub macOS runner and uploads it to TestFlight. It runs after each release, and you can start it by hand. You do this setup once, from Windows. You do not need a Mac.
+The `iOS release` workflow builds the app on a GitHub macOS runner and uploads it to TestFlight. It runs after each release, and you can start it by hand. You do this setup once, from Windows. You do not need a Mac.
 
 ## 1. Create the app in App Store Connect
 
