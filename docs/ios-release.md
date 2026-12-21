@@ -10,11 +10,11 @@ The `🍎 iOS release` workflow builds the app on a GitHub macOS runner and uplo
 ## 2. Create an API key
 
 1. In App Store Connect, go to Users and Access, then Integrations, then App Store Connect API.
-2. Under Team Keys, create a key with the App Manager role.
+2. Under Team Keys, create a key with the Admin role.
 3. Download the `.p8` file. Apple lets you download it only once.
 4. Note the Key ID next to the key and the Issuer ID above the list.
 
-The workflow uses this key to fetch the provisioning profile and to upload the build. If fetching the profile fails with a permission error, give the key the Admin role.
+The workflow uses this key to create and fetch the provisioning profile and to upload the build. Creating a profile needs the Admin role.
 
 ## 3. Create the distribution certificate
 
@@ -34,7 +34,11 @@ openssl x509 -inform DER -in distribution.cer -out distribution.pem
 openssl pkcs12 -export -legacy -inkey distribution.key -in distribution.pem -out distribution.p12
 ```
 
-The `-legacy` flag makes a file the macOS keychain can read.
+The `-legacy` flag makes a file the macOS keychain can read. If your openssl says the legacy provider is missing, use this command instead.
+
+```bash
+openssl pkcs12 -export -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 -inkey distribution.key -in distribution.pem -out distribution.p12
+```
 
 The certificate is valid for one year. When it expires, repeat this step and update the two certificate secrets.
 
@@ -54,6 +58,12 @@ The certificate is valid for one year. When it expires, repeat this step and upd
 
 Then delete `distribution.key` and `distribution.p12` from your machine, or store them in a password manager.
 
+The environment and all six secrets must exist before the next release. Without them the iOS job fails. The Android release still ships.
+
 ## Build numbers
 
 The build number comes from the version in `app.json`, the same way as the Android version code. Version 1.3.0 gives build 10300. Each version can be uploaded once. To upload again, release a new version.
+
+## After a run
+
+A green job means App Store Connect accepted the upload. It does not mean TestFlight finished processing the build. If processing fails, Apple sends the error by email.

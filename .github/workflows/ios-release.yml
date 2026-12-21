@@ -135,6 +135,8 @@ jobs:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           CERT_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERT_P12_BASE64 }}
           IOS_CERT_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERT_PASSWORD }}
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
         run: |
           key="$(mktemp)"
           cert="$(mktemp)"
@@ -150,6 +152,8 @@ jobs:
             issuer_id:"$ISSUER_ID" \
             key_path:"$key" \
             team_id:"$TEAM_ID" \
+            version:"$VERSION" \
+            build_number:"$BUILD_NUMBER" \
             cert_path:"$cert"
 
       - name: Confirm the exported app carries the build number

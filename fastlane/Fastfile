@@ -71,7 +71,20 @@ platform :ios do
   lane :build do |options|
     team_id = options.fetch(:team_id)
     api_key = app_store_connect_key(options)
+    version = options.fetch(:version)
+    build_number = options.fetch(:build_number)
 
+    latest = latest_testflight_build_number(
+      api_key: api_key,
+      app_identifier: IOS_BUNDLE_ID,
+      version: version,
+      initial_build_number: 0
+    )
+    if Gem::Version.new(latest.to_s) >= Gem::Version.new(build_number.to_s)
+      UI.user_error!("App Store Connect already has build #{latest} for version #{version}. Build #{build_number} would be rejected as a duplicate. Release a new version first.")
+    end
+
+    keychain_path = File.join(Dir.home, "Library/Keychains/#{IOS_KEYCHAIN}-db")
     setup_ci(force: true, keychain_name: IOS_KEYCHAIN)
     import_certificate(
       certificate_path: options.fetch(:cert_path),
@@ -80,9 +93,10 @@ platform :ios do
       keychain_password: ""
     )
 
+    FastlaneCore::CertChecker.install_missing_wwdr_certificates(in_keychain: keychain_path)
     identities = sh(
       "security", "find-identity", "-v", "-p", "codesigning",
-      File.join(Dir.home, "Library/Keychains/#{IOS_KEYCHAIN}-db"),
+      keychain_path,
       log: false
     )
     unless identities.include?("Apple Distribution") && identities.include?("(#{team_id})")
