@@ -138,9 +138,11 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           BUILD_NUMBER: ${{ steps.version.outputs.build }}
         run: |
-          key="$(mktemp)"
-          cert="$(mktemp)"
-          trap 'rm -f "$key" "$cert"' EXIT
+          # security import reads the file type from the extension, so the certificate needs a .p12 name.
+          secrets="$(mktemp -d)"
+          trap 'rm -rf "$secrets"' EXIT
+          key="$secrets/AuthKey.p8"
+          cert="$secrets/distribution.p12"
           printf '%s' "$KEY_P8_BASE64" | base64 -D > "$key"
           if ! grep -q 'BEGIN PRIVATE KEY' "$key"; then
             echo "::error::APP_STORE_CONNECT_KEY_P8_BASE64 does not decode to a .p8 private key."
