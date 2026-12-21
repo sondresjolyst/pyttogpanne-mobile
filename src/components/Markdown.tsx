@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { bulletsOf, isTable, parseTable, resolveLink, tokenize } from './markdownSyntax';
-import { colors, radius, space, type } from '../theme/theme';
+import { colors, fonts, radius, space, type } from '../theme/theme';
 
 /**
  * The markdown written in the admin console, as it actually appears: paragraphs, headings,
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     headingLarge: { ...type.title, color: colors.ink, marginTop: space.md },
     heading: { ...type.heading, color: colors.brown, marginTop: space.md },
     paragraph: { ...type.body, color: colors.ink, flex: 1 },
-    bold: { fontWeight: '700' },
+    bold: { fontFamily: fonts.sansBold },
     code: { ...type.meta, color: colors.brown },
     link: { color: colors.ember, textDecorationLine: 'underline' },
     bullets: { gap: space.xs },

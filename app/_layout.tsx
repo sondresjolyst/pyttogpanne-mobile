@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CatalogProvider } from '../src/store/catalog';
 import { ListsProvider } from '../src/store/lists';
-import { colors, type } from '../src/theme/theme';
+import { colors, fonts, type } from '../src/theme/theme';
 
 export default function RootLayout() {
     return (
@@ -17,6 +17,8 @@ export default function RootLayout() {
                             headerShadowVisible: false,
                             headerTintColor: colors.ink,
                             headerTitleStyle: { ...type.title, color: colors.ink },
+                            // The back label only shows on iOS. Give it the app sans rather than the system font.
+                            headerBackTitleStyle: { fontFamily: fonts.sans },
                             contentStyle: { backgroundColor: colors.paper },
                         }}
                     >

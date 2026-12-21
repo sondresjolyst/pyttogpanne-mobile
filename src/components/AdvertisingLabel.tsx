@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, space } from '../theme/theme';
+import { colors, fonts, radius, space } from '../theme/theme';
 
 /**
  * The advertising label, in the only wording Forbrukertilsynet treats as always clear enough:
@@ -27,9 +27,9 @@ const styles = StyleSheet.create({
     compact: { paddingHorizontal: space.sm, paddingVertical: 2 },
     text: {
         color: colors.paper,
+        fontFamily: fonts.sansBold,
         fontSize: 13,
         lineHeight: 18,
-        fontWeight: '700',
         letterSpacing: 0.3,
     },
     textCompact: { fontSize: 11, lineHeight: 15 },

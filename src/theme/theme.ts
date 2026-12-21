@@ -32,18 +32,34 @@ export const radius = {
 } as const;
 
 /**
- * A serif for the things a reader lingers on, the system sans for everything functional.
- * Both are on the device already, so nothing loads before the app can be used offline.
+ * The font a family name points at differs by platform: iOS finds a bundled font by the
+ * PostScript name inside the file, Android by the file name.
  */
-const serif = Platform.select({ ios: 'Georgia', default: 'serif' });
+const font = (postScriptName: string, fileName: string) =>
+    Platform.select({ ios: postScriptName, default: fileName });
+
+/**
+ * A serif for the things a reader lingers on, a sans for everything functional. These are the
+ * fonts Android ships (Noto Serif and Roboto), bundled into the app by the expo-font plugin in
+ * app.json so iOS looks the same and nothing loads before the app can be used offline.
+ * One file per weight: Android does not pick a weight from fontWeight for a bundled font.
+ */
+export const fonts = {
+    serifBold: font('NotoSerif-Bold', 'NotoSerif_700Bold'),
+    sans: font('Roboto-Regular', 'Roboto_400Regular'),
+    sansMedium: font('Roboto-Medium', 'Roboto_500Medium'),
+    sansSemiBold: font('Roboto-SemiBold', 'Roboto_600SemiBold'),
+    sansBold: font('Roboto-Bold', 'Roboto_700Bold'),
+    sansExtraBold: font('Roboto-ExtraBold', 'Roboto_800ExtraBold'),
+} as const;
 
 export const type = {
-    display: { fontFamily: serif, fontSize: 30, lineHeight: 38, fontWeight: '700' },
-    title: { fontFamily: serif, fontSize: 21, lineHeight: 28, fontWeight: '700' },
-    heading: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
-    body: { fontSize: 16, lineHeight: 25, fontWeight: '400' },
-    bodyStrong: { fontSize: 16, lineHeight: 25, fontWeight: '600' },
-    meta: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
+    display: { fontFamily: fonts.serifBold, fontSize: 30, lineHeight: 38 },
+    title: { fontFamily: fonts.serifBold, fontSize: 21, lineHeight: 28 },
+    heading: { fontFamily: fonts.sansBold, fontSize: 17, lineHeight: 22 },
+    body: { fontFamily: fonts.sans, fontSize: 16, lineHeight: 25 },
+    bodyStrong: { fontFamily: fonts.sansSemiBold, fontSize: 16, lineHeight: 25 },
+    meta: { fontFamily: fonts.sansMedium, fontSize: 13, lineHeight: 18 },
 } as const;
 
 /** Warm shadows rather than grey ones: a grey shadow on warm paper reads as dirt. */
