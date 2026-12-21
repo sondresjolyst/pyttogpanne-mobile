@@ -16,4 +16,4 @@ npm run android
 npm run iphone
 ```
 
-It uses the installed Chrome. Set `CHROME` to the path of `chrome.exe` if it is not found.
+It uses the installed Chrome and needs internet access for the Google Fonts headings. Set `CHROME` to the path of `chrome.exe` if Chrome is not found.
