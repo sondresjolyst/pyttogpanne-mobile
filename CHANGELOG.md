@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/sondresjolyst/pyttogpanne-mobile/compare/v1.3.0...v1.3.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ios:** give the signing certificate a .p12 file name ([#112](https://github.com/sondresjolyst/pyttogpanne-mobile/issues/112)) ([a0926ad](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/a0926ad30aa3c2b7811e6cfd3b9a2f26df059aaa))
+* **ios:** left-align tab header titles like on Android ([#114](https://github.com/sondresjolyst/pyttogpanne-mobile/issues/114)) ([80b58f1](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/80b58f1fd46f7052fc038f03d46da89380684f3d))
+
 ## [1.3.0](https://github.com/sondresjolyst/pyttogpanne-mobile/compare/v1.2.0...v1.3.0) (2026-12-20)
 
 
