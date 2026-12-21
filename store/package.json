@@ -1,0 +1,13 @@
+{
+  "name": "pyttogpanne-store-assets",
+  "private": true,
+  "description": "Renders the Google Play and App Store screenshots from the raw phone captures.",
+  "scripts": {
+    "android": "node frame.js android",
+    "iphone": "node frame.js iphone"
+  },
+  "dependencies": {
+    "playwright-core": "1.59.1",
+    "sharp": "0.34.5"
+  }
+}
