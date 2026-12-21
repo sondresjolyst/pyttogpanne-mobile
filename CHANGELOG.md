@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/sondresjolyst/pyttogpanne-mobile/compare/v1.3.1...v1.4.0) (2026-12-21)
+
+
+### Features
+
+* **theme:** bundle Noto Serif and Roboto so iOS uses the same fonts as Android ([#116](https://github.com/sondresjolyst/pyttogpanne-mobile/issues/116)) ([b415c96](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/b415c96d87ceb87c575cada1074cec7b24e9e9c2)), closes [#115](https://github.com/sondresjolyst/pyttogpanne-mobile/issues/115)
+
 ## [1.3.1](https://github.com/sondresjolyst/pyttogpanne-mobile/compare/v1.3.0...v1.3.1) (2026-12-21)
 
 
