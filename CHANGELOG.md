@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.3.0](https://github.com/sondresjolyst/pyttogpanne-mobile/compare/v1.2.0...v1.3.0) (2026-12-20)
+
+
+### Features
+
+* **about:** show section text in a card ([#104](https://github.com/sondresjolyst/pyttogpanne-mobile/issues/104)) ([25e3b2d](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/25e3b2dee93cc30d964324392d82c2d8e6e68c09))
+
+
+### Dependencies
+
+* **npm:** update @tanstack/query-async-storage-persister from 5.108.5 to 5.108.7 ([4028aaa](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/4028aaaf5f77f3d672a05f0b0b05e187ec0d6f8a))
+* **npm:** update @tanstack/react-query from 5.108.5 to 5.108.7 ([4028aaa](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/4028aaaf5f77f3d672a05f0b0b05e187ec0d6f8a))
+* **npm:** update @tanstack/react-query-persist-client from 5.108.5 to 5.108.7 ([4028aaa](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/4028aaaf5f77f3d672a05f0b0b05e187ec0d6f8a))
+* **npm:** update expo from 58.1.1 to 58.1.3 ([4028aaa](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/4028aaaf5f77f3d672a05f0b0b05e187ec0d6f8a))
+* **npm:** update expo-router from 58.0.34 to 58.1.0 ([4028aaa](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/4028aaaf5f77f3d672a05f0b0b05e187ec0d6f8a))
+* **npm:** update expo-status-bar from 58.0.5 to 58.0.6 ([4028aaa](https://github.com/sondresjolyst/pyttogpanne-mobile/commit/4028aaaf5f77f3d672a05f0b0b05e187ec0d6f8a))
+
 ## [1.2.0](https://github.com/sondresjolyst/pyttogpanne-mobile/compare/v1.1.8...v1.2.0) (2026-12-19)
 
 
